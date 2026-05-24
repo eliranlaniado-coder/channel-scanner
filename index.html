@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel Gap Scanner — Fiverr</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0C3A12;
+    --green:  #1DBD73;
+    --lgreen: #5CCE96;
+    --bg:     #F8F9FA;
+    --dark:   #1E293B;
+    --slate:  #64748B;
+    --light:  #E2E8F0;
+    --white:  #FFFFFF;
+    --tag-bg: #E8F5EE;
+    --tag-bd: #C5E8D5;
+  }
+
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--dark); }
+
+  /* NAV */
+  nav {
+    background: var(--navy);
+    padding: 0 40px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { color: white; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--green); }
+  .nav-tag {
+    background: var(--tag-bg);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--tag-bd);
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    padding: 64px 40px 48px;
+    text-align: center;
+  }
+  .hero-label {
+    display: inline-block;
+    background: var(--green);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    color: white;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero h1 span { color: var(--green); }
+  .hero p {
+    color: var(--tag-bg);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  /* SCANNER CARD */
+  .scanner-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 780px;
+    margin: 0 auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+  }
+
+  /* STEP INDICATOR */
+  .steps-bar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 36px;
+    gap: 0;
+  }
+  .step-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-dot:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--light);
+    margin: 0 8px;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid var(--light);
+    background: white; color: var(--slate);
+    transition: all 0.3s;
+  }
+  .step-num.active { background: var(--navy); color: white; border-color: var(--navy); }
+  .step-num.done   { background: var(--green); color: white; border-color: var(--green); }
+  .step-label { font-size: 12px; color: var(--slate); font-weight: 600; white-space: nowrap; }
+  .step-label.active { color: var(--navy); }
+
+  /* STEP PANELS */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+  .step-title { font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .step-sub   { font-size: 13px; color: var(--slate); margin-bottom: 24px; }
+
+  /* PLATFORM GRID */
+  .platform-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .platform-btn {
+    border: 2px solid var(--light);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+    font-size: 13px; font-weight: 600; color: var(--dark);
+  }
+  .platform-btn:hover    { border-color: var(--green); background: var(--tag-bg); }
+  .platform-btn.selected { border-color: var(--navy);  background: var(--tag-bg); color: var(--navy); }
+  .platform-btn .plat-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+
+  /* INPUT */
+  .input-group { margin-bottom: 24px; }
+  .input-group label { display: block; font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+  .input-group input, .input-group select, .input-group textarea {
+    width: 100%;
+    border: 2px solid var(--light);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px; color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .input-group input:focus,
+  .input-group select:focus,
+  .input-group textarea:focus { border-color: var(--green); }
+  .input-group textarea { resize: vertical; min-height: 80px; }
+
+  /* URL ENRICHMENT */
+  .enrich-status {
+    display: none;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .enrich-status.loading {
+    display: flex;
+    background: var(--bg);
+    border: 1px solid var(--light);
+    color: var(--slate);
+  }
+  .enrich-status.done {
+    display: flex;
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-bd);
+    color: var(--dark);
+  }
+  .enrich-status.error {
+    display: flex;
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    color: #92400E;
+  }
+  .enrich-spinner {
+    width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px;
+    border: 2px solid var(--light);
+    border-top-color: var(--slate);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .enrich-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .enrich-tag {
+    font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px;
+    background: white; border: 1px solid var(--tag-bd); color: var(--navy);
+  }
+  .enrich-tag.dtc-yes  { background: #D1FAE5; border-color: #6EE7B7; color: #065F46; }
+  .enrich-tag.dtc-no   { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--navy); color: white;
+    border: none; border-radius: 8px;
+    padding: 14px 32px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: background 0.2s; width: 100%;
+  }
+  .btn-primary:hover    { background: #0f4a18; }
+  .btn-primary:disabled { background: var(--slate); cursor: not-allowed; }
+  .btn-back {
+    background: transparent; color: var(--slate);
+    border: none; font-size: 13px;
+    cursor: pointer; margin-bottom: 16px; padding: 0;
+  }
+  .btn-back:hover { color: var(--dark); }
+
+  /* RESULTS */
+  .results-header {
+    background: var(--tag-bg); border: 1px solid var(--tag-bd);
+    border-radius: 10px; padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .results-header .brand-name    { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .results-header .current-platform { font-size: 12px; color: var(--slate); }
+  .results-header .badge {
+    background: var(--navy); color: white;
+    font-size: 10px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; margin-left: auto;
+  }
+
+  .results-label {
+    font-size: 11px; font-weight: 700; color: var(--slate);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;
+  }
+
+  .channel-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .channel-row {
+    border: 1.5px solid var(--light); border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .channel-row:hover     { border-color: var(--green); box-shadow: 0 2px 12px rgba(29,189,115,0.12); }
+  .channel-row.top-pick  { border-color: var(--green); background: var(--tag-bg); }
+  .channel-row.selected-ch { border-color: var(--navy); background: #EFF6FF; }
+
+  .ch-icon { font-size: 22px; width: 36px; text-align: center; flex-shrink: 0; }
+  .ch-name { font-size: 13px; font-weight: 700; color: var(--dark); }
+  .ch-sub  { font-size: 11px; color: var(--slate); margin-top: 2px; }
+  .ch-info { flex: 1; }
+  .ch-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .ch-rev  { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .ch-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+  .pill-easy   { background: #D1FAE5; color: #065F46; }
+  .pill-medium { background: #FEF3C7; color: #92400E; }
+  .pill-hard   { background: #FEE2E2; color: #991B1B; }
+  .top-badge {
+    font-size: 9px; font-weight: 800;
+    background: var(--green); color: var(--navy);
+    padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
+  }
+
+  .cta-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;
+  }
+  .btn-secondary {
+    background: var(--tag-bg); color: var(--navy);
+    border: 1.5px solid var(--tag-bd); border-radius: 8px;
+    padding: 13px 20px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--tag-bd); }
+
+  /* LOADING OVERLAY */
+  .loading-overlay {
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 0; gap: 14px;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--light);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 13px; color: var(--slate); font-weight: 600; }
+
+  /* ═══════════════════════════════════════════
+     EXPERT MODAL OVERLAY (Step 4)
+  ═══════════════════════════════════════════ */
+  .expert-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(12, 58, 18, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .expert-overlay.active { display: flex; }
+
+  .expert-modal {
+    background: white;
+    border-radius: 18px;
+    width: 100%; max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+    position: relative;
+  }
+
+  .expert-modal-header {
+    background: var(--navy);
+    padding: 24px 28px 20px;
+    border-radius: 18px 18px 0 0;
+  }
+  .expert-modal-header h3 {
+    color: white; font-size: 18px; font-weight: 800; margin-bottom: 4px;
+  }
+  .expert-modal-header p {
+    color: var(--lgreen); font-size: 13px;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    background: rgba(255,255,255,0.15); border: none;
+    color: white; font-size: 18px; width: 30px; height: 30px;
+    border-radius: 50%; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-weight: 700;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.25); }
+
+  .expert-modal-body { padding: 24px 28px 28px; }
+
+  /* Brief box */
+  .brief-box {
+    background: var(--bg);
+    border: 1.5px solid var(--light);
+    border-radius: 10px; padding: 16px 18px;
+    margin-bottom: 20px;
+  }
+  .brief-box label {
+    font-size: 11px; font-weight: 700; color: var(--slate);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: block; margin-bottom: 8px;
+  }
+  .brief-box textarea {
+    width: 100%; border: none; background: transparent;
+    font-size: 14px; color: var(--dark); resize: none;
+    min-height: 68px; outline: none; font-family: inherit; line-height: 1.5;
+  }
+
+  /* Seller cards */
+  .seller-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .seller-card {
+    border: 1.5px solid var(--light);
+    border-radius: 12px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+    text-decoration: none; color: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: white;
+  }
+  .seller-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 2px 16px rgba(29,189,115,0.14);
+  }
+  .seller-card.featured { border-color: var(--green); background: var(--tag-bg); }
+
+  .seller-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--navy); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; flex-shrink: 0;
+    overflow: hidden;
+  }
+  .seller-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .seller-info { flex: 1; min-width: 0; }
+  .seller-name { font-size: 14px; font-weight: 700; color: var(--dark); }
+  .seller-gig  { font-size: 12px; color: var(--slate); margin-top: 2px;
+                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .seller-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .seller-badge-top {
+    background: var(--green); color: var(--navy);
+    font-size: 9px; font-weight: 800;
+    padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
+  }
+  .seller-view {
+    font-size: 12px; font-weight: 700; color: var(--navy);
+    text-decoration: none;
+  }
+  .seller-view:hover { text-decoration: underline; }
+
+  /* Match header */
+  .match-header {
+    background: var(--tag-bg); border: 1px solid var(--tag-bd);
+    border-radius: 10px; padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .match-count { font-size: 14px; font-weight: 800; color: var(--navy); }
+  .match-sub   { font-size: 12px; color: var(--slate); }
+  .match-icon  { font-size: 20px; }
+
+  /* Expert error */
+  .expert-error {
+    text-align: center; padding: 32px 20px;
+    display: none;
+  }
+  .expert-error.active { display: block; }
+  .expert-error p { font-size: 14px; color: var(--slate); margin-top: 10px; }
+
+  /* HOW IT WORKS */
+  .how-it-works {
+    padding: 64px 40px;
+    max-width: 900px; margin: 0 auto; text-align: center;
+  }
+  .how-it-works h2 { font-size: 28px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  .how-it-works p  { font-size: 15px; color: var(--slate); margin-bottom: 40px; }
+  .steps-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .step-card {
+    background: white; border-radius: 12px; padding: 24px 18px;
+    border: 1.5px solid var(--light); text-align: left;
+  }
+  .step-card .s-num { font-size: 28px; font-weight: 900; color: var(--green); margin-bottom: 8px; }
+  .step-card h4 { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .step-card p  { font-size: 12px; color: var(--slate); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">fiver<span>r</span> <span style="font-size:13px;font-weight:500;color:#5CCE96;margin-left:8px;">for e-Commerce</span></div>
+  <span class="nav-tag">✦ Concept Preview</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-label">New Experience</span>
+  <h1>Find your next<br><span>revenue channel</span></h1>
+  <p>Tell us where you sell today. We'll show you exactly where you should be — and what it's worth.</p>
+
+  <!-- SCANNER CARD -->
+  <div class="scanner-card">
+
+    <!-- STEP BAR -->
+    <div class="steps-bar">
+      <div class="step-dot">
+        <div class="step-num active" id="dot1">1</div>
+        <span class="step-label active" id="lbl1">Your platform</span>
+      </div>
+      <div style="flex:1;height:2px;background:var(--light);margin:0 8px;"></div>
+      <div class="step-dot">
+        <div class="step-num" id="dot2">2</div>
+        <span class="step-label" id="lbl2">Your brand</span>
+      </div>
+      <div style="flex:1;height:2px;background:var(--light);margin:0 8px;"></div>
+      <div class="step-dot">
+        <div class="step-num" id="dot3">3</div>
+        <span class="step-label" id="lbl3">Your map</span>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" id="panel1">
+      <div class="step-title">Where do you sell today?</div>
+      <div class="step-sub">Select your primary channel — this is where most of your revenue comes from right now.</div>
+      <div class="platform-grid">
+        <button class="platform-btn" onclick="selectPlatform('Amazon FBA', this)">
+          <span class="plat-icon">📦</span>Amazon FBA
+        </button>
+        <button class="platform-btn" onclick="selectPlatform('Shopify', this)">
+          <span class="plat-icon">🛍️</span>Shopify
+        </button>
+        <button class="platform-btn" onclick="selectPlatform('TikTok Shop', this)">
+          <span class="plat-icon">🎵</span>TikTok Shop
+        </button>
+        <button class="platform-btn" onclick="selectPlatform('WooCommerce', this)">
+          <span class="plat-icon">⚙️</span>WooCommerce
+        </button>
+        <button class="platform-btn" onclick="selectPlatform('Etsy', this)">
+          <span class="plat-icon">🧵</span>Etsy
+        </button>
+        <button class="platform-btn" onclick="selectPlatform('Other / Multiple', this)">
+          <span class="plat-icon">🌐</span>Other / Multiple
+        </button>
+      </div>
+      <button class="btn-primary" id="btn1" disabled onclick="goToStep(2)">Continue →</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" id="panel2">
+      <button class="btn-back" onclick="goToStep(1)">← Back</button>
+      <div class="step-title">Tell us about your brand</div>
+      <div class="step-sub">Enter your store name or URL — we'll use this to personalize your expansion map.</div>
+      <div class="input-group">
+        <label>Store name or URL</label>
+        <input type="text" id="brandInput" placeholder="e.g. amazon.com/dp/... or my-brand.com or 'Luna Skincare'"
+               oninput="checkBrandInput(); scheduleEnrich(this.value)"
+               onblur="scheduleEnrich(this.value, true)" />
+        <div class="enrich-status" id="enrichStatus">
+          <div class="enrich-spinner" id="enrichSpinner" style="display:none;"></div>
+          <div id="enrichContent"></div>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Approximate annual revenue</label>
+        <select id="revenueSelect" style="width:100%;border:2px solid var(--light);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--dark);outline:none;background:white;">
+          <option value="">Select range</option>
+          <option value="starter">Under $50K</option>
+          <option value="growth">$50K – $200K</option>
+          <option value="scale">$200K – $500K</option>
+          <option value="enterprise">$500K+</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="btn2" disabled onclick="runScanner()">Scan my expansion opportunities →</button>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-overlay" id="loadingPanel">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Analyzing your current channel...</div>
+    </div>
+
+    <!-- STEP 3: RESULTS -->
+    <div class="step-panel" id="panel3">
+      <button class="btn-back" onclick="goToStep(2)">← Back</button>
+
+      <div class="results-header">
+        <div>
+          <div class="brand-name" id="resultBrand">—</div>
+          <div class="current-platform">Currently on: <strong id="resultPlatform">—</strong></div>
+        </div>
+        <div class="badge">Your Expansion Map</div>
+      </div>
+
+      <div class="results-label">Recommended channels to explore</div>
+      <div class="channel-list" id="channelList"></div>
+
+      <div class="cta-row">
+        <button class="btn-secondary" onclick="alert('This would open the Opportunity Scout — a detailed revenue forecast per channel.')">📊 Get full revenue forecast</button>
+        <button class="btn-primary" onclick="openExpertModal()">Talk to an expert →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-it-works">
+  <h2>How it works</h2>
+  <p>From your first channel to a full multi-platform operation — in four steps.</p>
+  <div class="steps-row">
+    <div class="step-card">
+      <div class="s-num">01</div>
+      <h4>Scan your gaps</h4>
+      <p>Tell us where you sell. We map every channel you're not on — and estimate what each one is worth for your brand.</p>
+    </div>
+    <div class="step-card">
+      <div class="s-num">02</div>
+      <h4>See the opportunity</h4>
+      <p>Get a data-driven forecast: peer analysis, revenue potential, and estimated cost of entry — before committing to anything.</p>
+    </div>
+    <div class="step-card">
+      <div class="s-num">03</div>
+      <h4>We build it for you</h4>
+      <p>A dedicated expert pod handles setup, integration, and onboarding on your chosen channel. No learning curve.</p>
+    </div>
+    <div class="step-card">
+      <div class="s-num">04</div>
+      <h4>We run it for you</h4>
+      <p>Ongoing management: inventory sync, content, compliance, customer service. You stay CEO — we run the operation.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     EXPERT MODAL (Step 4 — overlay)
+═══════════════════════════════════════════ -->
+<div class="expert-overlay" id="expertOverlay" onclick="closeExpertModal(event)">
+  <div class="expert-modal" onclick="event.stopPropagation()">
+
+    <div class="expert-modal-header">
+      <button class="modal-close" onclick="closeExpertModal()">✕</button>
+      <h3>Match me with an expert</h3>
+      <p>We're searching Fiverr for vetted experts who've done this exact expansion before.</p>
+    </div>
+
+    <div class="expert-modal-body">
+
+      <!-- Brief box -->
+      <div class="brief-box" id="briefBox">
+        <label>Your brief (edit if needed)</label>
+        <textarea id="briefText" rows="3"></textarea>
+      </div>
+
+      <!-- Search button -->
+      <button class="btn-primary" id="searchExpertsBtn" onclick="searchExperts()" style="margin-bottom:20px;">
+        Find my experts →
+      </button>
+
+      <!-- Loading -->
+      <div class="loading-overlay" id="expertLoading" style="padding:24px 0;">
+        <div class="spinner"></div>
+        <div class="loading-text" id="expertLoadingText">Searching Fiverr for matching experts...</div>
+      </div>
+
+      <!-- Error -->
+      <div class="expert-error" id="expertError">
+        <div style="font-size:32px;">⚠️</div>
+        <p id="expertErrorMsg">Could not connect to Fiverr search. Please try again.</p>
+        <button class="btn-secondary" onclick="searchExperts()" style="margin-top:16px;width:auto;padding:10px 24px;">
+          Try again
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div id="expertResults" style="display:none;">
+        <div class="match-header">
+          <div class="match-icon">🎯</div>
+          <div>
+            <div class="match-count" id="matchCount">— experts matched</div>
+            <div class="match-sub" id="matchSub">Based on your expansion goal</div>
+          </div>
+        </div>
+        <div class="seller-list" id="sellerList"></div>
+        <p style="font-size:11px;color:var(--slate);margin-top:16px;text-align:center;">
+          Results powered by Fiverr · Top Rated Sellers only
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+  let selectedPlatform = '';
+  let selectedChannel  = '';
+  let brandName        = '';
+  let currentStep      = 1;
+
+  const channelData = {
+    'Amazon FBA': [
+      { icon: '🎵', name: 'TikTok Shop',           sub: 'Fastest-growing US marketplace — 475K active shops, +68% GMV YoY', rev: '+$40K–120K/yr', difficulty: 'medium', top: true  },
+      { icon: '🛍️', name: 'Shopify DTC',            sub: 'Own your customer relationship and margin — no Amazon fees',       rev: '+$30K–90K/yr',  difficulty: 'medium', top: false },
+      { icon: '🛒', name: 'Walmart Marketplace',    sub: '150M+ weekly visitors, growing seller base',                       rev: '+$20K–60K/yr',  difficulty: 'easy',   top: false },
+      { icon: '🌍', name: 'International (EU/UK)',  sub: 'Amazon EU + Global-E cross-border expansion',                      rev: '+$50K–150K/yr', difficulty: 'hard',   top: false },
+    ],
+    'Shopify': [
+      { icon: '📦', name: 'Amazon FBA',   sub: 'Access 300M+ Amazon customers with your existing catalog',           rev: '+$60K–180K/yr', difficulty: 'medium', top: true  },
+      { icon: '🎵', name: 'TikTok Shop',  sub: 'Social commerce: 67% of TikTok users make unplanned purchases',      rev: '+$30K–100K/yr', difficulty: 'medium', top: false },
+      { icon: '🛒', name: 'eBay',         sub: 'High-intent buyers, easy catalog sync',                              rev: '+$15K–40K/yr',  difficulty: 'easy',   top: false },
+      { icon: '🧵', name: 'Etsy',         sub: 'For handmade or niche products — discovery-first audience',          rev: '+$10K–30K/yr',  difficulty: 'easy',   top: false },
+    ],
+    'TikTok Shop': [
+      { icon: '📦', name: 'Amazon FBA',         sub: 'Capture search-intent buyers beyond the TikTok feed', rev: '+$50K–150K/yr', difficulty: 'medium', top: true  },
+      { icon: '🛍️', name: 'Shopify DTC',        sub: 'Build a brand home outside the algorithm',            rev: '+$25K–70K/yr',  difficulty: 'medium', top: false },
+      { icon: '📸', name: 'Instagram Shopping', sub: 'Extend content reach to Meta ecosystem',              rev: '+$15K–45K/yr',  difficulty: 'easy',   top: false },
+    ],
+    'WooCommerce': [
+      { icon: '📦', name: 'Amazon FBA',          sub: "Leverage Amazon's fulfillment + traffic for your catalog",   rev: '+$40K–120K/yr', difficulty: 'medium', top: true  },
+      { icon: '🎵', name: 'TikTok Shop',         sub: 'High-conversion social commerce for product discovery',      rev: '+$25K–80K/yr',  difficulty: 'medium', top: false },
+      { icon: '🛒', name: 'Walmart Marketplace', sub: 'Low competition, growing SMB seller base',                   rev: '+$15K–50K/yr',  difficulty: 'easy',   top: false },
+    ],
+    'Etsy': [
+      { icon: '🛍️', name: 'Shopify DTC',     sub: 'Own your brand, email list, and margin outside Etsy',          rev: '+$20K–60K/yr', difficulty: 'medium', top: true  },
+      { icon: '🎵', name: 'TikTok Shop',     sub: 'Visual products thrive on TikTok — strong creator potential',  rev: '+$15K–50K/yr', difficulty: 'medium', top: false },
+      { icon: '📦', name: 'Amazon Handmade', sub: "Reach Amazon's 300M buyers with handcrafted products",         rev: '+$10K–35K/yr', difficulty: 'easy',   top: false },
+    ],
+    'Other / Multiple': [
+      { icon: '📦', name: 'Amazon FBA',   sub: "World's largest e-commerce platform — 300M+ buyers", rev: '+$60K–200K/yr', difficulty: 'medium', top: true  },
+      { icon: '🎵', name: 'TikTok Shop', sub: 'Fastest-growing social commerce in the US',           rev: '+$30K–100K/yr', difficulty: 'medium', top: false },
+      { icon: '🛍️', name: 'Shopify DTC', sub: 'Build a brand-owned revenue stream',                  rev: '+$25K–80K/yr',  difficulty: 'medium', top: false },
+    ],
+  };
+
+  // ─── Brief templates per expansion path ───────────────────────
+  // ─── URL ENRICHMENT ────────────────────────────────────────────
+  let enrichedData = {};
+  let enrichTimer  = null;
+
+  function isURL(val) {
+    return /^https?:\/\//i.test(val) || /\.[a-z]{2,}(\/|$)/i.test(val);
+  }
+
+  function scheduleEnrich(val, immediate = false) {
+    clearTimeout(enrichTimer);
+    if (!isURL(val) || val.length < 8) {
+      enrichedData = {};
+      document.getElementById('enrichStatus').className = 'enrich-status';
+      return;
+    }
+    enrichTimer = setTimeout(() => enrichURL(val), immediate ? 0 : 900);
+  }
+
+  function detectPlatformFromURL(url) {
+    if (/amazon\./i.test(url))   return 'Amazon';
+    if (/shopify\./i.test(url) || /myshopify\./i.test(url)) return 'Shopify';
+    if (/etsy\.com/i.test(url))  return 'Etsy';
+    if (/ebay\.com/i.test(url))  return 'eBay';
+    if (/walmart\.com/i.test(url)) return 'Walmart';
+    if (/tiktok\.com/i.test(url))  return 'TikTok Shop';
+    return null;
+  }
+
+  function extractASIN(url) {
+    const m = url.match(/\/dp\/([A-Z0-9]{10})/i) || url.match(/\/product\/([A-Z0-9]{10})/i);
+    return m ? m[1] : null;
+  }
+
+  function extractProductFromSlug(url) {
+    // e.g. /Premium-Saffron-Threads-All-Red-Hand-Harvested/dp/...
+    const m = url.match(/amazon\.[^/]+\/([A-Za-z0-9\-]+)\/dp\//);
+    if (m) return m[1].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 60);
+    return null;
+  }
+
+  function inferCategory(title = '', description = '', extra = '') {
+    const t = (title + ' ' + description + ' ' + extra).toLowerCase();
+    if (/saffron|spice|herb|food|grocery|gourmet|coffee|tea|snack|nutrition/i.test(t)) return 'Food & Gourmet';
+    if (/yoga|fitness|gym|workout|exercise|sport|mat|weight/i.test(t)) return 'Health & Fitness';
+    if (/skin|beauty|cream|serum|moistur|makeup|cosmetic/i.test(t)) return 'Beauty & Skincare';
+    if (/vitamin|supplement|health|wellness|protein/i.test(t)) return 'Health & Supplements';
+    if (/dog|cat|pet|animal/i.test(t)) return 'Pet Supplies';
+    if (/baby|infant|toddler|kid|child/i.test(t)) return 'Baby & Kids';
+    if (/phone|laptop|electronic|gadget|cable|charger/i.test(t)) return 'Consumer Electronics';
+    if (/home|kitchen|décor|furniture|garden|clean/i.test(t)) return 'Home & Kitchen';
+    if (/cloth|fashion|apparel|shirt|dress|shoe/i.test(t)) return 'Fashion & Apparel';
+    return 'E-Commerce';
+  }
+
+  function extractBrandFromAmazonTitle(title) {
+    // "Amazon.com : Brand Product Name, ... : Category"
+    const m = title.match(/:\s*([^,:]{2,30}?)\s+(?:Premium|Pure|Original|Pro|Plus|Ultra|Super|Best)/i);
+    if (m) return m[1].trim();
+    // Fallback: first word after "Amazon.com : "
+    const m2 = title.match(/Amazon\.com\s*:\s*([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+    if (m2) return m2[1].trim();
+    return null;
+  }
+
+  async function detectDTCPlatform(baseUrl) {
+    const url = baseUrl.replace(/\/$/, '');
+
+    // Shopify: /products.json is a public API with permissive CORS
+    try {
+      const r = await fetch(`${url}/products.json?limit=1`,
+        { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        if (Array.isArray(d.products)) return 'Shopify';
+      }
+    } catch {}
+
+    // WordPress / WooCommerce: /wp-json/ exposes namespaces
+    try {
+      const r = await fetch(`${url}/wp-json/`,
+        { signal: AbortSignal.timeout(4000) });
+      if (r.ok) {
+        const d = await r.json();
+        if (d.namespaces) {
+          return d.namespaces.some(n => n.startsWith('wc/')) ? 'WooCommerce' : 'WordPress';
+        }
+      }
+    } catch {}
+
+    // Fallback: fingerprint via microlink response
+    try {
+      const r = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}`);
+      const d = await r.json();
+      const fp = JSON.stringify(d.data || '').toLowerCase();
+      if (fp.includes('cdn.shopify.com') || fp.includes('shopify')) return 'Shopify';
+      if (fp.includes('woocommerce'))  return 'WooCommerce';
+      if (fp.includes('bigcommerce'))  return 'BigCommerce';
+      if (fp.includes('squarespace'))  return 'Squarespace';
+      if (fp.includes('webflow'))      return 'Webflow';
+      if (fp.includes('wix.com'))      return 'Wix';
+    } catch {}
+
+    return null;
+  }
+
+  async function checkDTC(brandName) {
+    if (!brandName) return null;
+    const slug    = brandName.toLowerCase().replace(/\s+/g, '');
+    const hyphen  = brandName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replace(/\s+/g, '-');
+    // Split camelCase into words: FleurBee → ['fleur', 'bee']
+    const words   = brandName.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().trim().split(/\s+/);
+
+    const seen = new Set();
+    const add  = d => !seen.has(d) && seen.add(d) && true;
+    const candidates = [
+      slug + '.com',
+      ...(hyphen !== slug            ? [hyphen + '.com']                    : []),
+      ...(words.length > 1           ? [words.join('and') + '.com',
+                                        words.join('-and-') + '.com']       : []),
+      'shop' + slug + '.com',
+      'get'  + slug + '.com',
+      'the'  + slug + '.com',
+      slug   + 'official.com',
+    ].filter(add);
+
+    for (const domain of candidates) {
+      try {
+        const r = await fetch(`https://api.microlink.io/?url=https://${domain}&timeout=4000`);
+        const d = await r.json();
+        if (d.status === 'success' && d.data?.title) {
+          const dtcUrl = `https://${domain}`;
+          const dtcPlatform = await detectDTCPlatform(dtcUrl);
+          return { hasDTC: true, dtcUrl, dtcTitle: d.data.title, dtcPlatform };
+        }
+      } catch {}
+    }
+
+    // Fallback 1: Clearbit Autocomplete — returns domain by brand name (free, no key needed)
+    try {
+      const r = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(brandName)}`);
+      const companies = await r.json();
+      if (Array.isArray(companies) && companies.length > 0) {
+        const match = companies[0];
+        if (match.domain) {
+          const dtcUrl = `https://${match.domain}`;
+          const dtcPlatform = await detectDTCPlatform(dtcUrl);
+          return { hasDTC: true, dtcUrl, dtcTitle: match.name || brandName, dtcPlatform };
+        }
+      }
+    } catch {}
+
+    // Fallback 2: DuckDuckGo Instant Answer
+    try {
+      const q = encodeURIComponent(brandName + ' official website shop');
+      const r = await fetch(`https://api.duckduckgo.com/?q=${q}&format=json&no_html=1&skip_disambig=1`);
+      const d = await r.json();
+      const found = [d.AbstractURL, ...(d.Results || []).map(x => x.FirstURL)]
+        .find(u => u && u.startsWith('http') &&
+                   !/(amazon|facebook|instagram|tiktok|etsy|ebay|walmart|linkedin|twitter|youtube)\./i.test(u));
+      if (found) {
+        const dtcPlatform = await detectDTCPlatform(found);
+        return { hasDTC: true, dtcUrl: found, dtcTitle: brandName, dtcPlatform };
+      }
+    } catch {}
+
+    return { hasDTC: false };
+  }
+
+  // ─── CHANNEL PRESENCE DETECTION ────────────────────────────────
+  async function detectExistingChannels(brandName, alreadyOn) {
+    const slug   = brandName.toLowerCase().replace(/\s+/g, '');
+    const hyphen = brandName.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replace(/\s+/g, '-');
+    const slugs  = [...new Set([slug, hyphen])];
+
+    // Platforms to probe (skip the one they already sell on)
+    const platforms = [
+      {
+        name: 'Etsy',
+        urls: slugs.map(s => `https://www.etsy.com/shop/${s}`),
+        notFound: /shop not found|no longer available|page not found/i,
+      },
+      {
+        name: 'TikTok Shop',
+        urls: slugs.map(s => `https://www.tiktok.com/@${s}`),
+        notFound: /couldn't find|not available|page not found/i,
+      },
+      {
+        name: 'Instagram',
+        urls: slugs.map(s => `https://www.instagram.com/${s}/`),
+        notFound: /page isn't available|not found/i,
+      },
+      {
+        name: 'Facebook',
+        urls: slugs.map(s => `https://www.facebook.com/${s}`),
+        notFound: /page not found|this page isn/i,
+      },
+      {
+        name: 'eBay',
+        urls: slugs.map(s => `https://www.ebay.com/str/${s}`),
+        notFound: /not available|no longer available|page not found/i,
+      },
+      {
+        name: 'Walmart',
+        urls: slugs.map(s => `https://www.walmart.com/search?q=${encodeURIComponent(brandName)}+brand`),
+        notFound: /no results|page not found/i,
+      },
+    ].filter(p => !alreadyOn || !p.name.toLowerCase().includes(alreadyOn.toLowerCase()));
+
+    // Check all in parallel
+    const checks = platforms.map(async p => {
+      for (const url of p.urls) {
+        try {
+          const r = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}&timeout=5000`);
+          const d = await r.json();
+          if (d.status === 'success' && d.data?.title) {
+            const title = d.data.title;
+            if (!p.notFound.test(title)) {
+              return { name: p.name, url };
+            }
+          }
+        } catch {}
+      }
+      return null;
+    });
+
+    const results = await Promise.all(checks);
+    return results.filter(Boolean);
+  }
+
+  // Fast sync extraction from URL itself (no fetch needed)
+  function fastExtractFromURL(rawVal) {
+    const url = /^https?:\/\//i.test(rawVal) ? rawVal : `https://${rawVal}`;
+    const platform = detectPlatformFromURL(url);
+    let brand = null, product = null;
+
+    try {
+      const u = new URL(url);
+
+      if (platform === 'Amazon') {
+        // 0. Amazon Store URL: /stores/BrandName/page/...
+        const storeMatch = url.match(/amazon\.[^/]+\/stores\/([^/?#]+)/i);
+        if (storeMatch) {
+          let raw = decodeURIComponent(storeMatch[1]).replace(/\+/g, ' ');
+          // Split camelCase: BrickellMensProducts → Brickell Mens Products
+          raw = raw.replace(/([a-z])([A-Z])/g, '$1 $2')
+                   .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2');
+          brand = raw.trim();
+          return { brand, product: null, platform: 'Amazon' };
+        }
+        // 1. Amazon search URL: /brand-name/s?k=brand+name
+        const searchSlug = url.match(/amazon\.[^/]+\/([a-z0-9][a-z0-9\-]+)\/s\b/i);
+        if (searchSlug) {
+          brand = searchSlug[1].replace(/-/g, ' ')
+                               .replace(/\b\w/g, c => c.toUpperCase());
+          return { brand, product: null, platform: 'Amazon' };
+        }
+        // 2. keywords param: ?keywords= or ?field-keywords= or ?k=
+        const kw = u.searchParams.get('keywords') || u.searchParams.get('field-keywords') || u.searchParams.get('k') || '';
+        if (kw) {
+          const words = kw.replace(/\+/g,' ').trim().split(/\s+/);
+          // Brand = first capitalized word that isn't a generic term
+          const generic = /^(premium|pure|best|top|super|ultra|pro|plus|new|original|natural|organic)/i;
+          brand = words.find(w => w.length > 2 && !generic.test(w)) || words[0];
+          product = kw.replace(/\+/g,' ').trim();
+        }
+        // 2. Product from URL slug
+        if (!product) product = extractProductFromSlug(url);
+        // 3. ASIN as fallback identifier
+        const asin = extractASIN(url);
+        if (!brand && asin) brand = null; // will be fetched via microlink
+      } else {
+        // For non-Amazon: use domain name as brand
+        brand = u.hostname.replace(/^www\./,'').split('.')[0];
+        brand = brand.charAt(0).toUpperCase() + brand.slice(1);
+      }
+    } catch {}
+
+    return { brand, product, platform };
+  }
+
+  async function enrichURL(rawVal) {
+    const url = /^https?:\/\//i.test(rawVal) ? rawVal : `https://${rawVal}`;
+    const statusEl  = document.getElementById('enrichStatus');
+    const contentEl = document.getElementById('enrichContent');
+    const spinEl    = document.getElementById('enrichSpinner');
+
+    // ── Step 1: instant extraction from URL (sync, no network) ──
+    const fast = fastExtractFromURL(rawVal);
+    enrichedData = { ...fast, checked: false };
+    if (fast.brand || fast.product) {
+      brandName = fast.brand || brandName;
+      refreshModalBrief(); // update brief if modal is open
+    }
+
+    // Show loading
+    statusEl.className = 'enrich-status loading';
+    spinEl.style.display = 'block';
+    contentEl.innerHTML = fast.brand
+      ? `Verifying <strong>${fast.brand}</strong>…`
+      : 'Analyzing your store URL…';
+
+    try {
+      // ── Step 2: microlink fetch for title / description / publisher ──
+      const res  = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}&palette=false&timeout=6000`);
+      const data = await res.json();
+      const meta = data.data || {};
+
+      const title       = meta.title || '';
+      const description = meta.description || '';
+      const publisher   = meta.publisher  || '';
+
+      // Refine brand from page title if we didn't get it from URL
+      let brand   = enrichedData.brand;
+      let product = enrichedData.product;
+
+      if (!brand && fast.platform === 'Amazon') {
+        brand = extractBrandFromAmazonTitle(title) || publisher || null;
+      } else if (!brand) {
+        brand = publisher || (title.split(/[-|·]/)[0]).trim() || null;
+      }
+
+      const category = inferCategory(title, description, product || '');
+      enrichedData = { brand, product, category, platform: fast.platform, checked: false };
+      brandName = brand || brandName;
+
+      renderEnrichResult(brand, product, category, fast.platform, null);
+      refreshModalBrief();
+
+      // ── Step 3: DTC check + channel presence (parallel) ──
+      const [dtcResult, channels] = await Promise.all([
+        checkDTC(brand),
+        detectExistingChannels(brand, fast.platform),
+      ]);
+      enrichedData = { ...enrichedData, ...dtcResult, channels, checked: true };
+      renderEnrichResult(brand, product, category, fast.platform, dtcResult, channels);
+      refreshModalBrief();
+
+    } catch (err) {
+      // Even if microlink fails, we still have the fast extraction
+      statusEl.className = 'enrich-status error';
+      spinEl.style.display = 'none';
+      const b = enrichedData.brand;
+      contentEl.innerHTML = b
+        ? `✓ Found <strong>${b}</strong> — limited data available.`
+        : `⚠ Couldn't analyze URL — enter brand name manually.`;
+      enrichedData.checked = true;
+      refreshModalBrief();
+    }
+  }
+
+  // Regenerate brief inside modal if it's currently open
+  function refreshModalBrief() {
+    const overlay = document.getElementById('expertOverlay');
+    if (!overlay.classList.contains('active')) return;
+    const briefBox = document.getElementById('briefBox');
+    // Only refresh if it's still in "editable textarea" mode (not collapsed summary)
+    const ta = briefBox.querySelector('textarea');
+    if (ta) {
+      ta.value = generateBrief(selectedPlatform, selectedChannel);
+    }
+  }
+
+  function renderEnrichResult(brand, product, category, platform, dtc, channels) {
+    const statusEl  = document.getElementById('enrichStatus');
+    const contentEl = document.getElementById('enrichContent');
+    const spinEl    = document.getElementById('enrichSpinner');
+
+    statusEl.className = 'enrich-status done';
+    spinEl.style.display = 'none';
+
+    const platformBadge = dtc?.dtcPlatform ? ` · ${dtc.dtcPlatform}` : '';
+    const dtcTag = dtc === null
+      ? `<span class="enrich-tag">🔍 Checking DTC & channels…</span>`
+      : dtc?.hasDTC
+        ? `<span class="enrich-tag dtc-yes">✓ DTC: ${dtc.dtcUrl}${platformBadge}</span>`
+        : `<span class="enrich-tag dtc-no">✗ No DTC site</span>`;
+
+    const channelIcons = { 'Etsy': '🧵', 'TikTok Shop': '🎵', 'Instagram': '📸', 'Facebook': '👍', 'eBay': '🛒', 'Walmart': '🏪' };
+    const channelTags  = (channels || [])
+      .map(c => `<span class="enrich-tag" title="${c.url}">${channelIcons[c.name] || '🌐'} ${c.name}</span>`)
+      .join('');
+
+    contentEl.innerHTML = `
+      <div>
+        <strong style="font-size:13px;color:var(--navy);">
+          ${brand ? `✓ ${brand}` : '✓ Store analyzed'}
+        </strong>
+        ${product ? `<div style="font-size:11px;color:var(--slate);margin-top:2px;">${product}</div>` : ''}
+        <div class="enrich-tags">
+          ${category ? `<span class="enrich-tag">📦 ${category}</span>` : ''}
+          ${platform ? `<span class="enrich-tag">🛒 ${platform}</span>` : ''}
+          ${dtcTag}
+          ${channelTags}
+        </div>
+      </div>`;
+  }
+
+  // ─── REVENUE LABELS ────────────────────────────────────────────
+  const revenueLabels = {
+    'starter':    'under $50K/year',
+    'growth':     '$50K–$200K/year',
+    'scale':      '$200K–$500K/year',
+    'enterprise': 'over $500K/year',
+    '':           '',
+  };
+
+  const briefTemplates = {
+    'TikTok Shop':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for a TikTok Shop expert to handle the full setup and ongoing management: account creation, platform integration, affiliate outreach, content briefs for creators, and day-to-day shop operations.",
+    'Amazon FBA':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an Amazon FBA expert for end-to-end setup and ongoing management: listing creation and optimization, FBA logistics setup, sponsored ads (PPC), and account management.",
+    'Shopify DTC':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for a Shopify expert to build and manage our DTC store: store setup and design, Klaviyo email flows, conversion rate optimization, and ongoing store management.",
+    'Walmart Marketplace':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for a Walmart Marketplace expert for full setup and ongoing management: account creation, listing optimization, content strategy, and growth.",
+    'International (EU/UK)':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an international expansion expert for EU/UK markets: cross-border logistics, VAT and compliance, localized listings, and ongoing market management.",
+    'eBay':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an eBay expert to handle catalog sync, listing optimization, and ongoing sales management.",
+    'Etsy':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an Etsy expert for full shop setup and management: store SEO, product photography guidance, and ongoing marketing.",
+    'Amazon Handmade':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an Amazon Handmade expert for account approval, listing setup, and ongoing growth management.",
+    'Instagram Shopping':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an Instagram Shopping expert for catalog integration, shoppable content strategy, and paid social management.",
+    'default':
+      'We run {brand}{category} and currently sell on {from}{rev}.{product}{dtc}{channels}\n\n' +
+      "We're looking for an e-commerce expert for full-service channel expansion: setup, integration, and ongoing management.",
+  };
+
+  function shortenURL(url) {
+    try {
+      const u = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
+      // Amazon product
+      const asin = url.match(/\/dp\/([A-Z0-9]{10})/i);
+      if (asin) return `${u.hostname.replace('www.','')}\/dp\/${asin[1]}`;
+      // Amazon Store page → show brand name
+      const store = url.match(/amazon\.[^/]+\/stores\/([^/?#]+)/i);
+      if (store) return `amazon.com/stores/${decodeURIComponent(store[1])}`;
+      const path = u.pathname.split('/').filter(Boolean)[0] || '';
+      return u.hostname.replace('www.','') + (path ? `/${path}` : '');
+    } catch { return url.slice(0, 40); }
+  }
+
+  function resolveBrandDisplay(rawInput) {
+    // If enrichment found a brand name → use it, with short URL in parens
+    if (enrichedData.brand) {
+      const shortUrl = isURL(rawInput) ? ` (${shortenURL(rawInput)})` : '';
+      const prod = enrichedData.product ? ` – ${enrichedData.product}` : '';
+      return `${enrichedData.brand}${prod}${shortUrl}`;
+    }
+    // If enrichment found a product name (e.g. from Amazon slug) → use it
+    if (enrichedData.product) {
+      const shortUrl = isURL(rawInput) ? ` (${shortenURL(rawInput)})` : '';
+      return `${enrichedData.product}${shortUrl}`;
+    }
+    // If rawInput looks like a URL → show short URL only
+    if (isURL(rawInput)) {
+      return shortenURL(rawInput);
+    }
+    return rawInput || 'our brand';
+  }
+
+  function generateBrief(from, to) {
+    const template  = briefTemplates[to] || briefTemplates['default'];
+    const rawInput  = document.getElementById('brandInput')?.value.trim() || brandName || '';
+    const rev       = revenueLabels[document.getElementById('revenueSelect')?.value] || '';
+    const revStr    = rev ? ` with ${rev} in annual revenue` : '';
+    const brand     = resolveBrandDisplay(rawInput);
+    // Correct article: "an E-Commerce" not "a E-Commerce"
+    const cat       = enrichedData.category || '';
+    const article   = cat && /^[aeiou]/i.test(cat) ? 'an' : 'a';
+    const catStr    = cat ? ` — ${article} ${cat} brand` : '';
+    // Only mention product separately if we have both brand AND product (avoids duplication)
+    const prodStr   = (enrichedData.product && enrichedData.brand)
+      ? ` Our hero product is ${enrichedData.product}.`
+      : '';
+    const dtcPlatformStr = enrichedData.dtcPlatform ? ` (built on ${enrichedData.dtcPlatform})` : '';
+    const dtcStr    = enrichedData.checked
+      ? enrichedData.hasDTC
+        ? ` We already have a DTC site at ${enrichedData.dtcUrl}${dtcPlatformStr}.`
+        : ` We don't currently have a DTC website.`
+      : '';
+    const channels    = enrichedData.channels || [];
+    const channelsStr = channels.length > 0
+      ? ' We\'re also active on ' +
+        channels.map(c => {
+          try {
+            const u = new URL(c.url);
+            const short = u.hostname.replace('www.', '') + (u.pathname !== '/' ? u.pathname : '');
+            return `${c.name} (${short})`;
+          } catch { return c.name; }
+        }).join(', ') + '.'
+      : '';
+
+    return template
+      .replace(/{brand}/g,    brand)
+      .replace(/{from}/g,     from)
+      .replace(/{rev}/g,      revStr)
+      .replace(/{category}/g, catStr)
+      .replace(/{product}/g,  prodStr)
+      .replace(/{dtc}/g,      dtcStr)
+      .replace(/{channels}/g, channelsStr);
+  }
+
+  // ─── Step navigation ───────────────────────────────────────────
+  function selectPlatform(name, el) {
+    document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPlatform = name;
+    document.getElementById('btn1').disabled = false;
+  }
+
+  function checkBrandInput() {
+    const brand = document.getElementById('brandInput').value.trim();
+    document.getElementById('btn2').disabled = brand.length < 2;
+  }
+
+  function goToStep(n) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('loadingPanel').classList.remove('active');
+    for (let i = 1; i <= 3; i++) {
+      const dot = document.getElementById('dot' + i);
+      const lbl = document.getElementById('lbl' + i);
+      dot.classList.remove('active', 'done');
+      lbl.classList.remove('active');
+      if (i < n) { dot.classList.add('done'); dot.innerHTML = '✓'; }
+      else if (i === n) { dot.classList.add('active'); dot.innerHTML = i; lbl.classList.add('active'); }
+      else { dot.innerHTML = i; }
+    }
+    document.getElementById('panel' + n).classList.add('active');
+    currentStep = n;
+  }
+
+  function runScanner() {
+    const rawInput = document.getElementById('brandInput').value.trim();
+    brandName = enrichedData.brand || rawInput;
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    const loading = document.getElementById('loadingPanel');
+    loading.classList.add('active');
+    const msgs = ['Analyzing your current channel...','Scanning competitor activity...','Calculating revenue opportunities...','Building your expansion map...'];
+    let idx = 0;
+    const interval = setInterval(() => {
+      document.getElementById('loadingText').textContent = msgs[idx++ % msgs.length];
+    }, 700);
+    setTimeout(() => {
+      clearInterval(interval);
+      loading.classList.remove('active');
+      showResults(brandName);
+    }, 3000);
+  }
+
+  function showResults(brand) {
+    const rawInput = document.getElementById('brandInput')?.value.trim() || brand;
+    const displayBrand = resolveBrandDisplay(rawInput) || brand;
+    document.getElementById('resultBrand').textContent = displayBrand;
+    document.getElementById('resultPlatform').textContent = selectedPlatform;
+    const channels = channelData[selectedPlatform] || channelData['Other / Multiple'];
+    const list = document.getElementById('channelList');
+    list.innerHTML = '';
+    channels.forEach((ch, idx) => {
+      const pillClass = ch.difficulty === 'easy' ? 'pill-easy' : ch.difficulty === 'medium' ? 'pill-medium' : 'pill-hard';
+      const pillLabel = ch.difficulty === 'easy' ? 'Easy entry' : ch.difficulty === 'medium' ? 'Medium lift' : 'High effort';
+      list.innerHTML += `
+        <div class="channel-row ${ch.top ? 'top-pick' : ''}" onclick="selectChannelRow(this, '${ch.name}')">
+          <div class="ch-icon">${ch.icon}</div>
+          <div class="ch-info">
+            <div class="ch-name">${ch.name} ${ch.top ? '<span class="top-badge">Top pick</span>' : ''}</div>
+            <div class="ch-sub">${ch.sub}</div>
+          </div>
+          <div class="ch-tags">
+            <div class="ch-rev">${ch.rev}</div>
+            <span class="ch-pill ${pillClass}">${pillLabel}</span>
+          </div>
+        </div>`;
+    });
+    // Default selected channel = top pick
+    selectedChannel = channels[0].name;
+    goToStep(3);
+  }
+
+  function selectChannelRow(el, chName) {
+    document.querySelectorAll('.channel-row').forEach(r => r.classList.remove('selected-ch'));
+    el.classList.add('selected-ch');
+    selectedChannel = chName;
+  }
+
+  // ─── EXPERT MODAL ──────────────────────────────────────────────
+  function openExpertModal() {
+    const brief = generateBrief(selectedPlatform, selectedChannel);
+
+    // Reset brief box to editable state
+    document.getElementById('briefBox').innerHTML = `
+      <label>YOUR BRIEF (EDIT IF NEEDED)</label>
+      <textarea id="briefText" rows="3">${brief}</textarea>
+    `;
+    document.getElementById('briefBox').style.borderColor = 'var(--light)';
+    document.getElementById('briefBox').style.background  = 'var(--bg)';
+    document.getElementById('briefBox').style.display     = 'block';
+
+    // Reset state
+    document.getElementById('searchExpertsBtn').style.display = 'block';
+    document.getElementById('expertLoading').classList.remove('active');
+    document.getElementById('expertError').classList.remove('active');
+    document.getElementById('expertResults').style.display = 'none';
+
+    document.getElementById('expertOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeExpertModal(event) {
+    if (event && event.target !== document.getElementById('expertOverlay')) return;
+    document.getElementById('expertOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // ─── MCP CALL ──────────────────────────────────────────────────
+  const MCP_ENDPOINT = 'https://guest-mcp.fiverr.com/mcp';
+  let mcpSessionId = null;
+
+  async function mcpPost(body) {
+    const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
+    if (mcpSessionId) headers['Mcp-Session-Id'] = mcpSessionId;
+
+    const res = await fetch(MCP_ENDPOINT, { method: 'POST', headers, body: JSON.stringify(body) });
+
+    // Capture session ID
+    const sid = res.headers.get('Mcp-Session-Id');
+    if (sid) mcpSessionId = sid;
+
+    const ct = res.headers.get('Content-Type') || '';
+    const text = await res.text();
+
+    if (ct.includes('text/event-stream')) {
+      // Parse SSE — find the last data: line with a result
+      const lines = text.split('\n');
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim();
+        if (line.startsWith('data: ') && line.length > 6) {
+          try { return JSON.parse(line.slice(6)); } catch {}
+        }
+      }
+      return null;
+    }
+
+    try { return JSON.parse(text); } catch { return null; }
+  }
+
+  async function initMCP() {
+    mcpSessionId = null;
+    const res = await mcpPost({
+      jsonrpc: '2.0', id: 1, method: 'initialize',
+      params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'channel-scanner', version: '1.0' } }
+    });
+    // Send initialized notification (fire and forget)
+    mcpPost({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }).catch(() => {});
+    return res;
+  }
+
+  async function searchExperts() {
+    const brief = document.getElementById('briefText').value.trim();
+    if (!brief) return;
+
+    // Show loading
+    document.getElementById('searchExpertsBtn').style.display = 'none';
+    document.getElementById('briefBox').style.display = 'none';
+    document.getElementById('expertLoading').classList.add('active');
+    document.getElementById('expertError').classList.remove('active');
+    document.getElementById('expertResults').style.display = 'none';
+
+    const loadMsgs = ['Connecting to Fiverr...', 'Discovering available tools...', 'Matching by expansion expertise...', 'Ranking by relevance and ratings...'];
+    let lIdx = 0;
+    const lInt = setInterval(() => {
+      document.getElementById('expertLoadingText').textContent = loadMsgs[lIdx++ % loadMsgs.length];
+    }, 900);
+
+    // Collapse brief to a summary (don't hide it)
+    const briefVal = brief;
+    document.getElementById('briefBox').innerHTML = `
+      <label>YOUR BRIEF</label>
+      <p style="font-size:13px;color:var(--dark);line-height:1.5;">${briefVal}</p>
+    `;
+    document.getElementById('briefBox').style.borderColor = 'var(--tag-bd)';
+    document.getElementById('briefBox').style.background = 'var(--tag-bg)';
+    document.getElementById('briefBox').style.display = 'block';
+
+    try {
+      // 1. Initialize MCP session
+      await initMCP();
+
+      // 2. Discover available tools
+      const toolsRes = await mcpPost({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
+      const tools = toolsRes?.result?.tools || [];
+      console.log('[MCP] Available tools:', tools.map(t => t.name));
+
+      // 3. Find the search tool — look for anything with "search" or "brief" in the name
+      const searchTool = tools.find(t =>
+        t.name.includes('search') || t.name.includes('brief') || t.name.includes('find')
+      );
+      if (!searchTool) {
+        const names = tools.map(t => t.name).join(', ');
+        throw new Error(`No search tool found. Available tools: ${names || 'none'}`);
+      }
+      console.log('[MCP] Using tool:', searchTool.name);
+
+      // 4. Build arguments — inspect the tool's inputSchema to know what params it accepts
+      const schema = searchTool.inputSchema?.properties || {};
+      const args = {};
+
+      // Map known fields to whatever this tool expects
+      if ('brief'      in schema) args.brief      = brief;
+      if ('query'      in schema) args.query       = brief;
+      if ('search'     in schema) args.search      = brief;
+      if ('text'       in schema) args.text        = brief;
+      if ('client_id'  in schema) args.client_id   = 'fiverr-channel-scanner';
+      if ('request_id' in schema) args.request_id  = crypto.randomUUID();
+      if ('filters'    in schema) args.filters     = { seller_level: 'top_rated_seller' };
+
+      // Fallback: if schema is empty or unknown, send all common params
+      if (Object.keys(args).length === 0) {
+        args.brief      = brief;
+        args.client_id  = 'fiverr-channel-scanner';
+        args.request_id = crypto.randomUUID();
+      }
+
+      // 5. Call the tool
+      const result = await mcpPost({
+        jsonrpc: '2.0', id: 3, method: 'tools/call',
+        params: { name: searchTool.name, arguments: args }
+      });
+
+      clearInterval(lInt);
+      document.getElementById('expertLoading').classList.remove('active');
+
+      if (!result || result.error) throw new Error(result?.error?.message || 'No results returned');
+
+      // 6. Extract seller URLs from response
+      const content = result.result?.content || [];
+      let rawText = '';
+      content.forEach(c => { if (c.type === 'text') rawText += c.text + '\n'; });
+
+      console.log('[MCP] Raw response:', rawText.slice(0, 500));
+
+      const urls = extractSellerUrls(rawText);
+      if (urls.length === 0) throw new Error('No sellers found for this query. Try editing your brief.');
+
+      renderSellers(urls, brief);
+
+    } catch (err) {
+      clearInterval(lInt);
+      document.getElementById('expertLoading').classList.remove('active');
+      document.getElementById('expertError').classList.add('active');
+      document.getElementById('expertErrorMsg').textContent = err.message || 'Could not connect to Fiverr search. Please try again.';
+      document.getElementById('briefBox').style.display = 'block';
+      document.getElementById('searchExpertsBtn').style.display = 'block';
+    }
+  }
+
+  function extractSellerUrls(text) {
+    // Match Fiverr seller/gig URLs
+    const regex = /https?:\/\/(?:www\.)?(?:pro\.)?fiverr\.com\/[^\s<>"',)]+/g;
+    const matches = [...new Set(text.match(regex) || [])];
+    return matches.slice(0, 6); // Max 6 sellers
+  }
+
+  function parseSellerUrl(url) {
+    try {
+      const u = new URL(url);
+      const parts = u.pathname.split('/').filter(Boolean);
+      const username = parts[0] || 'seller';
+      const gigSlug  = parts[1] || '';
+      const gigTitle = gigSlug
+        ? gigSlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 60)
+        : 'E-Commerce Expansion Expert';
+      return { username, gigTitle, profileUrl: `https://www.fiverr.com/${username}`, gigUrl: url };
+    } catch {
+      return { username: 'seller', gigTitle: 'E-Commerce Expert', profileUrl: url, gigUrl: url };
+    }
+  }
+
+  function getInitials(name) {
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  function renderSellers(urls, brief) {
+    const list = document.getElementById('sellerList');
+    list.innerHTML = '';
+
+    urls.forEach((url, i) => {
+      const s = parseSellerUrl(url);
+      const isFeatured = i === 0;
+      list.innerHTML += `
+        <a class="seller-card ${isFeatured ? 'featured' : ''}" href="${s.gigUrl}" target="_blank" rel="noopener">
+          <div class="seller-avatar">${getInitials(s.username)}</div>
+          <div class="seller-info">
+            <div class="seller-name">${s.username} ${isFeatured ? '<span class="seller-badge-top">Best match</span>' : ''}</div>
+            <div class="seller-gig">${s.gigTitle}</div>
+          </div>
+          <div class="seller-meta">
+            <span class="seller-view">View →</span>
+          </div>
+        </a>`;
+    });
+
+    document.getElementById('matchCount').textContent = `${urls.length} expert${urls.length !== 1 ? 's' : ''} matched`;
+    document.getElementById('matchSub').textContent = `For: ${selectedPlatform} → ${selectedChannel}`;
+    document.getElementById('expertResults').style.display = 'block';
+    // Keep brief visible as context above results
+    document.getElementById('briefBox').style.display = 'block';
+  }
+</script>
+</body>
+</html>
